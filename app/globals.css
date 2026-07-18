@@ -1,0 +1,190 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Dashboard background — soft vertical gray gradient, Xbox 360 style */
+/* ------------------------------------------------------------------ */
+body {
+  background: linear-gradient(180deg, #7d8284 0%, #929698 55%, #a3a7a9 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* A soft light pool that drifts slowly across the gradient — the subtle
+   ambient movement of the 360 dashboard. Sits above the body background
+   but behind all content. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -15%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    760px circle at 30% 35%,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.045) 30%,
+    rgba(255, 255, 255, 0.028) 52%,
+    rgba(255, 255, 255, 0.012) 72%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  filter: blur(48px);
+  will-change: transform;
+  animation: ambient-drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-drift {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(40vw, 22vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Metro dashboard grid — template areas per breakpoint.               */
+/* Tile proportions taken directly from the Figma mockup.              */
+/* ------------------------------------------------------------------ */
+/* Sizing calibrated against the real Xbox 360 dashboard:               */
+/* small tiles ~168x122 (≈1.38:1), featured ≈2.6x a small column,       */
+/* 8px gutters.                                                         */
+.dashboard-grid {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 130px;
+  grid-template-areas:
+    "featured featured"
+    "featured featured"
+    "soon pins"
+    "resume mis"
+    "wire hunger"
+    "maroon substack";
+}
+
+@media (min-width: 640px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 140px;
+    grid-template-areas:
+      "featured featured soon"
+      "featured featured pins"
+      "mis wire resume"
+      "hunger maroon substack";
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 0.8fr 1fr 1fr 0.78fr;
+    grid-auto-rows: 150px;
+    grid-template-areas:
+      "soon featured featured mis"
+      "pins featured featured wire"
+      "resume hunger maroon substack";
+  }
+}
+
+.area-soon     { grid-area: soon; }
+.area-pins     { grid-area: pins; }
+.area-resume   { grid-area: resume; }
+.area-featured { grid-area: featured; }
+.area-mis      { grid-area: mis; }
+.area-wire     { grid-area: wire; }
+.area-hunger   { grid-area: hunger; }
+.area-maroon   { grid-area: maroon; }
+.area-substack    { grid-area: substack; }
+
+/* ------------------------------------------------------------------ */
+/* Search rail — fades out before it would collide with the tiles.     */
+/* The grid container is 1040px + 40px padding, centered then shifted  */
+/* 32px left; the 56px rail intersects tiles below 1160px, so it hides */
+/* (opacity 0,                                                          */
+/* translateY(-6px), no pointer events) with room to spare and fades   */
+/* back in when the viewport widens.                                   */
+/* ------------------------------------------------------------------ */
+.search-rail {
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease,
+    background-color 250ms ease,
+    visibility 0s linear 250ms;
+}
+
+@media (min-width: 1160px) {
+  .search-rail {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 250ms ease,
+      transform 250ms ease,
+      background-color 250ms ease,
+      visibility 0s;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Shine sweep — a soft light band that crosses the tile on hover      */
+/* ------------------------------------------------------------------ */
+.tile-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.tile-shine::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -60%;
+  height: 140%;
+  width: 40%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.7s ease;
+}
+
+.group:hover .tile-shine::after,
+.group:focus-visible .tile-shine::after {
+  left: 130%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Gold isometric wordmark used on the featured tile fallback          */
+/* ------------------------------------------------------------------ */
+.logo-r {
+  color: #f5b301;
+  text-shadow:
+    2px 2px 0 #b97e00,
+    4px 4px 0 #8a5d00,
+    6px 6px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* ------------------------------------------------------------------ */
+/* Respect reduced-motion preferences                                  */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .tile-shine::after {
+    transition: none;
+  }
+}
